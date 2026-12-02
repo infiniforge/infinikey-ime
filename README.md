@@ -1,6 +1,6 @@
 # Infinikey IME
 Infinikey is an independent, customizable Android input method for mobile, developer, and terminal
-workflows. It shares InfiniForge branding but does not use Infinifolder's storage backend. See the
+workflows. It uses libinfiniselect for user-selected files and folders, with optional Infinifolder integration. See the
 [application scope and implementation status](docs/APPLICATION.md).
 
 ## Build script
@@ -10,9 +10,9 @@ Additional Gradle arguments are forwarded unchanged, for example `--max-workers=
 
 ## Standalone build
 
-Application ID `com.infinikey_ime`. This repository has no InfiniSuite library or
-application dependencies. Install JDK 17 or 21, Python 3 with NumPy (CI pins
-Python 3.12/NumPy 2.2.6), Android SDK platform 34 and build tools 34.0.0.
+Application ID `com.infinikey_ime`. The pinned libinfiniselect dependency supplies file selection and storage grants;
+no companion application is required. Install JDK 17 or 21, Python 3 with NumPy (CI pins
+Python 3.12/NumPy 2.2.6), Android SDK platform 36 and build tools 35.0.0. The keyboard still supports Android 7 (API 24).
 Set `ANDROID_HOME` or `sdk.dir` in this checkout's untracked `local.properties`.
 
 ```sh
@@ -53,12 +53,14 @@ application-launch keys; the IME service remains guarded by BIND_INPUT_METHOD.
 
 ## Relationship to other Infiniforge apps
 
-Infinikey shares the Infiniforge name and branding. It has no `libinfiniselect`
-dependency and does not use Infinifolder's storage provider or backend. Its
-`InfinikeyDocumentsProvider` exposes Infinikey-owned layout and theme files through
-Android's SAF; it is a separate provider and contract. The keyboard remains
-installable and usable without any other Infiniforge app. See the
-[developer architecture](docs/ARCHITECTURE.md).
+Infinikey uses libinfiniselect for theme, speech-model and key-image imports,
+JSON exports, and browsing app-owned directories. InfiniFolder is preferred
+when installed; only libinfiniselect invokes Android's SAF fallback when it is
+absent. The keyboard does not implement another picker. Its
+`InfinikeyDocumentsProvider` publishes only keyboard-owned layouts and themes
+through Android's standard document-provider contract. The IME, layouts,
+settings and data remain owned by this app and work without Folder.
+See [the developer architecture](docs/ARCHITECTURE.md).
 
 
 An open-source, layout-driven, programmable soft keyboard for Android designed for power users, software developers, terminal environments (Termux, SSH, X11, VNC, RDP), and modern mobile typing.

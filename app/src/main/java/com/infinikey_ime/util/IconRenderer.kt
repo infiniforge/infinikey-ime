@@ -98,7 +98,7 @@ object IconRenderer {
             val dir = getUserIconsDir(context)
             val fileName = "user_icon_${System.currentTimeMillis()}.png"
             val targetFile = java.io.File(dir, fileName)
-            context.contentResolver.openInputStream(sourceUri)?.use { input ->
+            io.github.gretchycat.infiniselect.StorageAccess.openRead(context, sourceUri)?.use { input ->
                 java.io.FileOutputStream(targetFile).use { output ->
                     input.copyTo(output)
                 }
@@ -139,7 +139,7 @@ object IconRenderer {
             return try {
                 val uri = Uri.parse(resolvedPath)
                 if (resolvedPath.startsWith("content://")) {
-                    context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) }
+                    io.github.gretchycat.infiniselect.StorageAccess.openRead(context, uri)?.use { android.graphics.BitmapFactory.decodeStream(it) }
                 } else {
                     val filePath = if (resolvedPath.startsWith("file://")) resolvedPath.substring(7) else resolvedPath
                     android.graphics.BitmapFactory.decodeFile(filePath)

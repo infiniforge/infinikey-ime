@@ -23,5 +23,7 @@ fi
 if [ -n "$INFINI_TARGET_ABI" ]; then
     set -- "-PtargetAbi=$INFINI_TARGET_ABI" "$@"
 fi
+python3 scripts/fetch-dependencies.py
+python3 libraries/libinfiniselect/scripts/check-client-storage.py .
 ./gradlew --warning-mode=all :app:assembleDebug :app:testDebugUnitTest "$@"
 copy_debug_apks app/build/outputs/apk/debug

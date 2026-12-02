@@ -24,13 +24,13 @@ Infinikey must remain useful as the active input method without any other Infini
 
 ## Responsibilities and shared libraries
 
-Infinikey owns the IME service, key dispatch, layout and theme behavior, customizations, keyboard UI, speech-to-text integration, and its own user data. It has no declared InfiniForge library dependency and does not use libinfiniselect or Infinifolder's storage provider/backend. Its provider is a separate Android SAF contract for Infinikey-owned files; it is not the suite storage provider.
+Infinikey owns the IME service, key dispatch, layout and theme behavior, customizations, keyboard UI, speech-to-text integration, and its own user data. It uses the pinned libinfiniselect dependency for user-selected files, exports, folder browsing and document grants. Folder is preferred when installed; the library owns the SAF fallback when it is absent. Its DocumentsProvider publishes only Infinikey-owned files through the Android contract. The IME and app-owned data remain independent of Folder.
 
 Optional application launch or media actions use public Android APIs and remain dependent on target-app availability and platform rules. The keyboard does not own a suite-wide file selector, media player, launcher, or filesystem implementation.
 
 ## Interoperability
 
-The [generated ecosystem map](ECOSYSTEM.md) describes this app's branding-only relationship to the other components. The IME sends input through Android's InputConnection and uses Android's input-method binding, permission, settings, clipboard, and activity contracts. Its launcher slots can target installed apps, but this is a keyboard convenience rather than a dependency on InfiniLaunch. Layout/theme file exchange uses URI grants from its own DocumentsProvider. No special InfiniFolder or libinfiniselect integration is implemented.
+The [generated ecosystem map](ECOSYSTEM.md) is synchronized from the organization manifest; the storage gateway described here is authoritative for this checkout. The IME sends input through Android's InputConnection and uses Android's input-method binding, permission, settings, clipboard, and activity contracts. Its launcher slots can target installed apps, but this is a keyboard convenience rather than a dependency on InfiniLaunch. Layout/theme file exchange uses URI grants from its own DocumentsProvider. libinfiniselect owns open/save and directory browsing, prefers InfiniFolder when installed, and supplies SAF fallback only when it is absent.
 
 ## Planned and potential work
 

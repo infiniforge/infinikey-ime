@@ -120,3 +120,15 @@ The STT subsystem (`com.infinikey_ime.stt`) provides decoupled online and offlin
 
 - **`SharedPreferences`**: Stores user settings, active theme selection, macro sequences (`pref_macro_<id>`), launcher slot assignments (`LauncherPreferencesManager`), and emoji history (`pref_recent_emojis`).
 - **`InfinikeyDocumentsProvider`**: Implements Android Storage Access Framework (SAF) Documents Provider, allowing external text editors or file managers to access and edit custom layout and theme JSON files directly.
+
+## File and directory access
+
+User-selected files, exports and folder browsing go through the pinned
+libinfiniselect dependency. The library prefers Folder and owns the Android SAF
+fallback when Folder is absent. Settings and keyboard renderers use its granted
+stream APIs. Infinikey's own DocumentsProvider continues to publish app-owned
+layout/theme/model directories; publishing that contract does not launch a SAF
+picker. No source permission or external provider ID is synthesized in app code.
+The IME and app-owned files remain usable without Folder. Basic selection works
+on Android 7; optional library filesystem collection operations require Android 8,
+and embedded browser surfaces require Android 11.

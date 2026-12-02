@@ -16,3 +16,8 @@ dependencyResolutionManagement {
 rootProject.name = "InfiniKey"
 include(":app")
 
+
+// Pinned library checkout; no sibling application or workspace paths are used.
+val dependencyRoot = file("libraries")
+System.setProperty("infini.dependencies", dependencyRoot.canonicalPath)
+includeBuild("libraries/libinfiniselect")

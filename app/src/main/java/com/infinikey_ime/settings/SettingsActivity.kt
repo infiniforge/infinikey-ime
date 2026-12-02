@@ -58,12 +58,12 @@ class SettingsActivity : AppCompatActivity() {
         } catch (_: Exception) {}
     }
 
-    private lateinit var importFileLauncher: ActivityResultLauncher<String>
-    private lateinit var exportFileLauncher: ActivityResultLauncher<String>
+    private lateinit var importFileLauncher: ActivityResultLauncher<Intent>
+    private lateinit var exportFileLauncher: ActivityResultLauncher<Intent>
     private lateinit var importLayoutLauncher: ActivityResultLauncher<String>
     private lateinit var exportLayoutLauncher: ActivityResultLauncher<String>
-    private lateinit var browseKeyImageLauncher: ActivityResultLauncher<String>
-    private lateinit var importSttModelLauncher: ActivityResultLauncher<String>
+    private lateinit var browseKeyImageLauncher: ActivityResultLauncher<Intent>
+    private lateinit var importSttModelLauncher: ActivityResultLauncher<Intent>
     private var onKeyIconPickedListener: ((String) -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -1490,10 +1490,11 @@ class SettingsActivity : AppCompatActivity() {
             override fun onNothingSelected(parent: AdapterView<*>?) {}
         }
 
-        importFileLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        importFileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val uri: Uri? = result.data?.data?.takeIf { result.resultCode == android.app.Activity.RESULT_OK }
             uri?.let { fileUri ->
                 try {
-                    val jsonStr = contentResolver.openInputStream(fileUri)?.bufferedReader()?.use { it.readText() }
+                    val jsonStr = io.github.gretchycat.infiniselect.StorageAccess.openRead(this, fileUri)?.bufferedReader()?.use { it.readText() }
                     if (!jsonStr.isNullOrEmpty()) {
                         val parsed = com.google.gson.JsonParser.parseString(jsonStr).asJsonObject
                         val importedName = parsed.get("name")?.asString ?: "Imported Theme"
@@ -1512,12 +1513,13 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        exportFileLauncher = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        exportFileLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val uri: Uri? = result.data?.data?.takeIf { result.resultCode == android.app.Activity.RESULT_OK }
             uri?.let { fileUri ->
                 try {
                     val currentJson = getActiveThemeJson()
                     val prettyJson = formatPrettyJson(currentJson)
-                    contentResolver.openOutputStream(fileUri)?.use { out ->
+                    io.github.gretchycat.infiniselect.StorageAccess.openWrite(this, fileUri)?.use { out ->
                         out.write(prettyJson.toByteArray(Charsets.UTF_8))
                     }
                     Toast.makeText(this, "Theme saved to JSON file!", Toast.LENGTH_SHORT).show()
@@ -1527,7 +1529,8 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        importSttModelLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        importSttModelLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val uri: Uri? = result.data?.data?.takeIf { result.resultCode == android.app.Activity.RESULT_OK }
             uri?.let { fileUri ->
                 try {
                     val modelsDir = java.io.File(getExternalFilesDir(null), "stt_models")
@@ -1536,7 +1539,7 @@ class SettingsActivity : AppCompatActivity() {
                     val fileName = getFileNameFromUri(fileUri) ?: "imported_model_${System.currentTimeMillis()}"
                     val destFile = java.io.File(modelsDir, fileName)
 
-                    contentResolver.openInputStream(fileUri)?.use { input ->
+                    io.github.gretchycat.infiniselect.StorageAccess.openRead(this, fileUri)?.use { input ->
                         java.io.FileOutputStream(destFile).use { output ->
                             input.copyTo(output)
                         }
@@ -2268,10 +2271,12 @@ class SettingsActivity : AppCompatActivity() {
             }
         }
 
-        browseKeyImageLauncher = registerForActivityResult(ActivityResultContracts.GetContent()) { uri: Uri? ->
+        browseKeyImageLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val uri: Uri? = result.data?.data?.takeIf { result.resultCode == android.app.Activity.RESULT_OK }
             uri?.let {
                 val savedPath = com.infinikey_ime.util.IconRenderer.saveUserIcon(this, it)
-                onKeyIconPickedListener?.invoke(savedPath ?: it.toString())
+                if (savedPath != null) onKeyIconPickedListener?.invoke(savedPath)
+                else Toast.makeText(this, "Could not import the selected image; the previous icon was kept", Toast.LENGTH_LONG).show()
             }
         }
 
@@ -2280,55 +2285,7 @@ class SettingsActivity : AppCompatActivity() {
             syncDefaultLayoutsToFolder()
             val dir = getUserLayoutsDir()
 
-            var launched = false
-
-            // 1. Try launching directly into Android/data/com.infinikey_ime/files/layouts folder using SAF Document URI
-            try {
-                val layoutsFolderUri = android.provider.DocumentsContract.buildDocumentUri(
-                    "com.android.externalstorage.documents",
-                    "primary:Android/data/${packageName}/files/layouts"
-                )
-                val intent = Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(layoutsFolderUri, "vnd.android.document/directory")
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-                startActivity(intent)
-                launched = true
-            } catch (_: Exception) {}
-
-            if (!launched) {
-                // 2. Try launching into Android/data/com.infinikey_ime/files
-                try {
-                    val appFilesUri = android.provider.DocumentsContract.buildDocumentUri(
-                        "com.android.externalstorage.documents",
-                        "primary:Android/data/${packageName}/files"
-                    )
-                    val intent = Intent(Intent.ACTION_VIEW).apply {
-                        setDataAndType(appFilesUri, "vnd.android.document/directory")
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    startActivity(intent)
-                    launched = true
-                } catch (_: Exception) {}
-            }
-
-            if (!launched) {
-                // 3. Fallback: Launch default system Files app package
-                try {
-                    val pm = packageManager
-                    val filesIntent = pm.getLaunchIntentForPackage("com.google.android.documentsui")
-                        ?: pm.getLaunchIntentForPackage("com.android.documentsui")
-                    if (filesIntent != null) {
-                        filesIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        startActivity(filesIntent)
-                        launched = true
-                    }
-                } catch (_: Exception) {}
-            }
-
-            if (!launched) {
-                Toast.makeText(this, "Layouts stored at: ${dir.absolutePath}", Toast.LENGTH_LONG).show()
-            }
+            com.infinikey_ime.util.FileManagerLauncher.openDirectory(this, "layouts", dir)
         }
 
         btnResetLayout.setOnClickListener {
@@ -2938,7 +2895,7 @@ class SettingsActivity : AppCompatActivity() {
                 if (position in currentIconOptions.indices) {
                     val sel = currentIconOptions[position]
                     if (sel.second == "custom") {
-                        browseKeyImageLauncher.launch("image/*")
+                        browseKeyImageLauncher.launch(io.github.gretchycat.infiniselect.StorageAccess.openIntent(this@SettingsActivity, "infinikey", "Choose key image", "image/*"))
                     } else {
                         currentIconName = sel.second
                     }
@@ -4083,7 +4040,7 @@ class SettingsActivity : AppCompatActivity() {
 
         val btnImportSttModelFile = findViewById<Button>(R.id.btnImportSttModelFile)
         btnImportSttModelFile?.setOnClickListener {
-            importSttModelLauncher.launch("*/*")
+            importSttModelLauncher.launch(io.github.gretchycat.infiniselect.StorageAccess.openIntent(this@SettingsActivity, "infinikey", "Import speech model", "*/*"))
         }
 
         btnManageSttModels?.setOnClickListener {

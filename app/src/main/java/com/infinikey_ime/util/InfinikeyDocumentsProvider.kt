@@ -22,6 +22,14 @@ class InfinikeyDocumentsProvider : DocumentsProvider() {
         private const val TAG = "InfinikeyDocProvider"
         private const val ROOT_ID = "infinikey_root"
 
+        fun directoryUri(context: android.content.Context, relativePath: String): android.net.Uri {
+            val parts = relativePath.trim('/').split('/').filter(String::isNotBlank)
+            require(parts.none { it == "." || it == ".." || it.contains('\\') }) { "Invalid app directory" }
+            return DocumentsContract.buildDocumentUri(context.packageName + ".documents",
+                parts.joinToString("/").ifEmpty { ROOT_ID })
+        }
+
+
         private val DEFAULT_ROOT_PROJECTION = arrayOf(
             DocumentsContract.Root.COLUMN_ROOT_ID,
             DocumentsContract.Root.COLUMN_FLAGS,
@@ -107,6 +115,7 @@ class InfinikeyDocumentsProvider : DocumentsProvider() {
         mimeType: String,
         displayName: String
     ): String {
+        paths().requireLeaf(displayName)
         val parent = getFileForDocId(parentDocumentId)
         val file = File(parent, displayName)
         if (mimeType == DocumentsContract.Document.MIME_TYPE_DIR) {
@@ -124,22 +133,12 @@ class InfinikeyDocumentsProvider : DocumentsProvider() {
         }
     }
 
-    private fun getDocIdForFile(file: File): String {
-        val baseDir = getBaseDir()
-        var path = file.absolutePath
-        val basePath = baseDir.absolutePath
-        if (path == basePath) return ROOT_ID
-        if (path.startsWith(basePath)) {
-            path = path.substring(basePath.length).trim('/')
-        }
-        return path
-    }
+    private fun paths() = OwnedDocumentPaths(getBaseDir(), ROOT_ID)
+    private fun getDocIdForFile(file: File): String = paths().id(file)
+    private fun getFileForDocId(docId: String): File = paths().resolve(docId)
 
-    private fun getFileForDocId(docId: String): File {
-        val baseDir = getBaseDir()
-        if (docId == ROOT_ID || docId.isEmpty()) return baseDir
-        return File(baseDir, docId)
-    }
+    override fun isChildDocument(parentDocumentId: String, documentId: String): Boolean =
+        runCatching { paths().isChild(parentDocumentId, documentId) }.getOrDefault(false)
 
     private fun includeFile(result: MatrixCursor, docId: String?, file: File) {
         val id = docId ?: getDocIdForFile(file)

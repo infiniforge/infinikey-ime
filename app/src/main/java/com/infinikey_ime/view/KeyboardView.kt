@@ -2057,7 +2057,7 @@ class KeyboardView @JvmOverloads constructor(
                 try {
                     val uri = android.net.Uri.parse(iconType)
                     val bitmap = if (iconType.startsWith("content://")) {
-                        context.contentResolver.openInputStream(uri)?.use { android.graphics.BitmapFactory.decodeStream(it) }
+                        io.github.gretchycat.infiniselect.StorageAccess.openRead(context, uri)?.use { android.graphics.BitmapFactory.decodeStream(it) }
                     } else {
                         android.graphics.BitmapFactory.decodeFile(iconType)
                     }

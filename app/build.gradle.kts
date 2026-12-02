@@ -44,7 +44,7 @@ if (releaseSigningConfigured && (releaseStoreFile == null || !releaseStoreFile.i
 
 android {
     namespace = "com.infinikey_ime"
-    compileSdk = 34
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.infinikey_ime"
@@ -109,6 +109,7 @@ tasks.configureEach {
 }
 
 dependencies {
+    implementation("io.github.gretchycat.libinfiniselect:select-android:0.2.6")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
