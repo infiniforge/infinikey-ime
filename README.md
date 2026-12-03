@@ -171,3 +171,5 @@ Run `python3 scripts/test-android-build-env.py` for the build entry point's isol
 ## Android verification checkpoint
 
 On 2026-11-11, implementation commit `c844925` produced its debug APK and passed 23 unit tests in the user's independent Termux checkout. `./build.sh --max-workers=1 --console=plain` ran with SDK environment variables unset and no local.properties, plus a guard rejecting project/source roots outside that checkout. The 11 build-environment regression checks also passed. No suite library bootstrap or sibling application source was used. These checks do not establish device UI, grants or playback behavior. Ubuntu testing and other platform ports remain deferred.
+
+Debug builds share [standard screenshot/log export actions](docs/debug-actions.md).

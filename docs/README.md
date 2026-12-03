@@ -17,3 +17,5 @@ Build prerequisites and the standalone build command are in the app
 ## Shared ecosystem documentation
 
 - [InfiniForge ecosystem map](ECOSYSTEM.md) — generated overview; synchronized from the organization manifest.
+
+- [Shared debug actions](debug-actions.md): supplied button, long-press destination and report export.
