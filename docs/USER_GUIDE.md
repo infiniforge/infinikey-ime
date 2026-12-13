@@ -194,7 +194,11 @@ Build and customize keyboard layouts visually using the built-in layout editor i
 
 ## 11. External File Access & Storage Access Framework
 
-Infinikey IME integrates directly with Android's Storage Access Framework (SAF) via its built-in `InfinikeyDocumentsProvider`.
+Infinikey's built-in `InfinikeyDocumentsProvider` publishes its own documents
+through Android's standard provider contract. File selection, import/export,
+directory browsing and URI grants use libinfiniselect, which prefers Folder and
+uses SAF only when Folder is absent. Publishing a DocumentsProvider is a server
+role, not an app-owned SAF picker or storage fallback.
 
 This exposes Infinikey's internal storage directory (`Android/data/com.infinikey_ime/files/`) as a first-class storage root in the Android System Files app and third-party file managers:
 - **Direct File Management**: Browse, edit, backup, and restore layout JSON files (`layouts/`), theme descriptors (`themes/`), and offline speech models (`stt_models/`).

@@ -19,3 +19,9 @@ Build prerequisites and the standalone build command are in the app
 - [InfiniForge ecosystem map](ECOSYSTEM.md) — generated overview; synchronized from the organization manifest.
 
 - [Shared debug actions](debug-actions.md): supplied button, long-press destination and report export.
+
+## Additional guides and records
+
+Dated validation and migration reports retain the scope of their recorded revision.
+
+- [Infinikey IME Design Philosophy](DESIGN_PHILOSOPHY.md).
